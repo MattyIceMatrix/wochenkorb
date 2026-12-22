@@ -34,16 +34,19 @@ csp = dict((part.split()[0], part.split()[1:]) for part in (m.group(1) if m else
 check(csp.get("script-src") == ["'self'"], "scripts only from this site (script-src 'self')")
 check(csp.get("connect-src") == ["'none'"], "no network requests from the page (connect-src 'none')")
 check(csp.get("default-src") == ["'none'"], "everything else denied by default (default-src 'none')")
-check(csp.get("font-src") == ["https://fonts.gstatic.com"], "fonts from Google Fonts only")
+check(csp.get("font-src") == ["'self'"], "fonts only from this site (font-src 'self')")
+font_css = read("fonts/fonts.css")
+font_files = re.findall(r"url\(([^)]+)\)", font_css)
+check(bool(font_files) and all((ROOT / "fonts" / f).read_bytes()[:4] == b"wOF2" for f in font_files), f"all {len(font_files)} fonts are woff2 files in this repository")
 
-# --- The page itself: no external scripts, no request APIs, only the font hosts ---
+# --- The page itself: no external scripts, no request APIs, no outside host ---
 scripts = re.findall(r"<script[^>]*\bsrc=[\"']([^\"']+)", index)
 check(all(not re.match(r"(https?:)?//", s) for s in scripts), f"no external <script> ({scripts})")
 check(not re.search(r"<script(?![^>]*\bsrc=)[^>]*>\s*\S", index), "no inline <script> (the policy would block it)")
 for api in ("fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket(", "EventSource("):
     check(api not in app, f"app.js does not use {api.rstrip('(')}")
 hosts = set(re.findall(r"https?://([A-Za-z0-9.-]+)", index))
-check(hosts <= {"fonts.googleapis.com", "fonts.gstatic.com"}, f"index.html references only the font hosts ({sorted(hosts)})")
+check(not hosts, f"index.html references no outside host ({sorted(hosts)})")
 
 # --- "noindex", "no-referrer" ---
 check(bool(re.search(r'name="robots"\s+content="[^"]*noindex', index)), "noindex is set")

@@ -15,7 +15,7 @@ Live site: https://mattyicematrix.github.io/wochenkorb/
   the offer prices are out of date. Shelf prices and the list still work.
 
 ## Security
-- Content-Security-Policy: scripts only from this site; no network requests from the page; fonts from Google Fonts only.
+- Content-Security-Policy: scripts only from this site; no network requests from the page; fonts served from this site too (`fonts/`, SIL OFL 1.1), so no visitor IP address reaches a third party.
 - All text is escaped before rendering; saved browser data is validated on every load.
 - `noindex` so search engines don't list it; `no-referrer` on outgoing links.
 
